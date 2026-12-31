@@ -845,11 +845,11 @@ def build_flutter_dmg(version, features):
     mac_arch = 'arm64' if platform.machine().lower() in ('arm64', 'aarch64') else 'x86_64'
     system2(
         f'FLUTTER_XCODE_ARCHS={mac_arch} FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES flutter build macos --release')
-    system2("cp -rf ../target/release/service ./build/macos/Build/Products/Release/HIGH TI Remote.app/Contents/MacOS/")
+    system2("cp -rf ../target/release/service './build/macos/Build/Products/Release/HIGH TI Remote.app/Contents/MacOS/'")
     '''
     system2(
-        "create-dmg --volname \"RustDesk Installer\" --window-pos 200 120 --window-size 800 400 --icon-size 100 --app-drop-link 600 185 --icon HIGH TI Remote.app 200 190 --hide-extension HIGH TI Remote.app rustdesk.dmg ./build/macos/Build/Products/Release/HIGH TI Remote.app")
-    os.rename("rustdesk.dmg", f"../rustdesk-{version}.dmg")
+        "create-dmg --volname \"HIGH TI Remote Installer\" --window-pos 200 120 --window-size 800 400 --icon-size 100 --app-drop-link 600 185 --icon \"HIGH TI Remote.app\" 200 190 --hide-extension \"HIGH TI Remote.app\" hightiremote.dmg \"./build/macos/Build/Products/Release/HIGH TI Remote.app\"")
+    os.rename("hightiremote.dmg", f"../hightiremote-{version}.dmg")
     '''
     os.chdir("..")
 
