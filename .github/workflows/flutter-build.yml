@@ -1259,6 +1259,11 @@ jobs:
           cargo -V
           rustc -V
 
+      - name: Patch RustDesk.app in build.py
+        run: |
+          sed -i '' 's|./build/macos/Build/Products/Release/RustDesk.app|"./build/macos/Build/Products/Release/HIGH TI Remote.app"|g' build.py
+          sed -i '' 's/RustDesk\.app/HIGH TI Remote.app/g' build.py
+
       - name: Build rustdesk
         run: |
           if [ "${{ matrix.job.target }}" = "aarch64-apple-darwin" ]; then
