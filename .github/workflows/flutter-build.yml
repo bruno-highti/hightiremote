@@ -578,7 +578,7 @@ jobs:
         #if: env.UPLOAD_ARTIFACT == 'true'
         run: |
           pushd ./res/msi
-          python preprocess.py --arp -d ../../rustdesk
+          python preprocess.py --arp -d ../../rustdesk --app-name "HIGH TI Remote"
           msbuild Package/Package.wixproj -p:BuildProjectReferences=false -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM /p:TargetVersion=Windows10
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
@@ -1085,6 +1085,12 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
+      - name: Patch APP_NAME in hbb_common
+        shell: bash
+        run: |
+          sed -i '' 's/"RustDesk".to_owned()/"HIGH TI Remote".to_owned()/g' libs/hbb_common/src/config.rs
+          grep -n "APP_NAME" libs/hbb_common/src/config.rs
+
       - name: Import the codesign cert
         if: env.MACOS_P12_BASE64 != null
         uses: apple-actions/import-codesign-certs@253ddeeac23f2bdad1646faac5c8c2832e800071 # v1
@@ -1397,6 +1403,12 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
+      
+      - name: Patch APP_NAME in hbb_common
+        shell: bash
+        run: |
+          sed -i 's/"RustDesk".to_owned()/"HIGH TI Remote".to_owned()/g' libs/hbb_common/src/config.rs
+          grep -n "APP_NAME" libs/hbb_common/src/config.rs
 
       - name: Install Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
