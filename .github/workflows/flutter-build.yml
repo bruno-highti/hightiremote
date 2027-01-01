@@ -230,18 +230,26 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Patch APP_NAME and API_SERVER in hbb_common (Windows)
+      - name: Patch APP_NAME and API_SERVER in hbb_common
         shell: bash
         run: |
           echo "=== ANTES ==="
           grep -nE "APP_NAME|API_SERVER" libs/hbb_common/src/config.rs || true
+          grep -nE "Program Files|DisplayName|APP_NAME" src/platform/windows.rs || true
 
           sed -i 's/"RustDesk".to_owned()/"HIGH TI Remote".to_owned()/g' libs/hbb_common/src/config.rs
-          sed -i 's/"RustDesk"/"HIGH TI Remote"/g' libs/hbb_common/src/config.rs
+          sed -i 's/pub const APP_NAME: &str = "RustDesk";/pub const APP_NAME: &str = "HIGH TI Remote";/g' libs/hbb_common/src/config.rs
+          sed -i 's/APP_NAME: &str = "RustDesk"/APP_NAME: &str = "HIGH TI Remote"/g' libs/hbb_common/src/config.rs
+          sed -i 's/pub static ref APP_NAME.*=.*"RustDesk"/pub static ref APP_NAME: String = "HIGH TI Remote"/g' libs/hbb_common/src/config.rs
+
           sed -i 's|pub const API_SERVER: &str = "";|pub const API_SERVER: &str = "https://api.highti.com.br";|g' libs/hbb_common/src/config.rs
+
+          sed -i 's/\\\\RustDesk/\\\\HIGH TI Remote/g' src/platform/windows.rs || true
+          sed -i 's/"RustDesk"/"HIGH TI Remote"/g' src/platform/windows.rs || true
 
           echo "=== DEPOIS ==="
           grep -nE "APP_NAME|API_SERVER" libs/hbb_common/src/config.rs || true
+          grep -nE "Program Files|DisplayName|APP_NAME" src/platform/windows.rs || true
 
       - name: Restore bridge files
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -1102,27 +1110,6 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-
-      - name: Patch APP_NAME and API_SERVER in hbb_common
-        shell: bash
-        run: |
-          echo "=== ANTES ==="
-          grep -nE "APP_NAME|API_SERVER" libs/hbb_common/src/config.rs || true
-          grep -nE "Program Files|DisplayName|APP_NAME" src/platform/windows.rs || true
-
-          sed -i 's/"RustDesk".to_owned()/"HIGH TI Remote".to_owned()/g' libs/hbb_common/src/config.rs
-          sed -i 's/pub const APP_NAME: &str = "RustDesk";/pub const APP_NAME: &str = "HIGH TI Remote";/g' libs/hbb_common/src/config.rs
-          sed -i 's/APP_NAME: &str = "RustDesk"/APP_NAME: &str = "HIGH TI Remote"/g' libs/hbb_common/src/config.rs
-          sed -i 's/pub static ref APP_NAME.*=.*"RustDesk"/pub static ref APP_NAME: String = "HIGH TI Remote"/g' libs/hbb_common/src/config.rs
-
-          sed -i 's|pub const API_SERVER: &str = "";|pub const API_SERVER: &str = "https://api.highti.com.br";|g' libs/hbb_common/src/config.rs
-
-          sed -i 's/\\\\RustDesk/\\\\HIGH TI Remote/g' src/platform/windows.rs || true
-          sed -i 's/"RustDesk"/"HIGH TI Remote"/g' src/platform/windows.rs || true
-
-          echo "=== DEPOIS ==="
-          grep -nE "APP_NAME|API_SERVER" libs/hbb_common/src/config.rs || true
-          grep -nE "Program Files|DisplayName|APP_NAME" src/platform/windows.rs || true
 
       - name: Import the codesign cert
         if: env.MACOS_P12_BASE64 != null
