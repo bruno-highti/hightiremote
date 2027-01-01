@@ -230,6 +230,19 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
+      - name: Patch APP_NAME and API_SERVER in hbb_common (Windows)
+        shell: bash
+        run: |
+          echo "=== ANTES ==="
+          grep -nE "APP_NAME|API_SERVER" libs/hbb_common/src/config.rs || true
+
+          sed -i 's/"RustDesk".to_owned()/"HIGH TI Remote".to_owned()/g' libs/hbb_common/src/config.rs
+          sed -i 's/"RustDesk"/"HIGH TI Remote"/g' libs/hbb_common/src/config.rs
+          sed -i 's|pub const API_SERVER: &str = "";|pub const API_SERVER: &str = "https://api.highti.com.br";|g' libs/hbb_common/src/config.rs
+
+          echo "=== DEPOIS ==="
+          grep -nE "APP_NAME|API_SERVER" libs/hbb_common/src/config.rs || true
+
       - name: Restore bridge files
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -579,6 +592,11 @@ jobs:
         run: |
           pushd ./res/msi
           python preprocess.py --arp -d ../../rustdesk
+          (Get-Content ./Package/Includes.wxi) `
+            -replace 'Product = "RustDesk"', 'Product = "HIGH TI Remote"' `
+            -replace 'RegKeyRoot = "\.rustdesk"', 'RegKeyRoot = "Software\\HIGH TI Remote"' |
+            Set-Content ./Package/Includes.wxi
+          Get-Content ./Package/Includes.wxi
           msbuild Package/Package.wixproj -p:BuildProjectReferences=false -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM /p:TargetVersion=Windows10
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
