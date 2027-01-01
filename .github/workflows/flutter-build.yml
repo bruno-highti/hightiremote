@@ -1429,21 +1429,21 @@ jobs:
         with:
           persist-credentials: false
       
-      - name: Patch APP_NAME, ID Server, API Server and Key (macOS)
-        shell: bash
-        run: |
-          echo "=== ANTES ==="
-          grep -nE "APP_NAME|RENDEZVOUS_SERVER|API_SERVER|RS_PUB_KEY" libs/hbb_common/src/config.rs || true
+      #- name: Patch APP_NAME, ID Server, API Server and Key (macOS)
+      #  shell: bash
+      #  run: |
+      #    echo "=== ANTES ==="
+      #    grep -nE "APP_NAME|RENDEZVOUS_SERVER|API_SERVER|RS_PUB_KEY" libs/hbb_common/src/config.rs || true
 
-          sed -i '' 's/"RustDesk".to_owned()/"HIGH TI Remote".to_owned()/g' libs/hbb_common/src/config.rs
-          sed -i '' 's/pub const APP_NAME: &str = "RustDesk";/pub const APP_NAME: &str = "HIGH TI Remote";/g' libs/hbb_common/src/config.rs
+      #    sed -i '' 's/"RustDesk".to_owned()/"HIGH TI Remote".to_owned()/g' libs/hbb_common/src/config.rs
+      #    sed -i '' 's/pub const APP_NAME: &str = "RustDesk";/pub const APP_NAME: &str = "HIGH TI Remote";/g' libs/hbb_common/src/config.rs
 
-          sed -i '' 's|pub const RENDEZVOUS_SERVER: &str = "";|pub const RENDEZVOUS_SERVER: &str = "<SEU_ID_SERVER>";|g' libs/hbb_common/src/config.rs
-          sed -i '' 's|pub const API_SERVER: &str = "";|pub const API_SERVER: &str = "https://api.highti.com.br";|g' libs/hbb_common/src/config.rs
-          sed -i '' 's|pub const RS_PUB_KEY: &str = "";|pub const RS_PUB_KEY: &str = "<SUA_CHAVE_PUBLICA>";|g' libs/hbb_common/src/config.rs
+      #    sed -i '' 's|pub const RENDEZVOUS_SERVER: &str = "";|pub const RENDEZVOUS_SERVER: &str = "<SEU_ID_SERVER>";|g' libs/hbb_common/src/config.rs
+      #    sed -i '' 's|pub const API_SERVER: &str = "";|pub const API_SERVER: &str = "https://api.highti.com.br";|g' libs/hbb_common/src/config.rs
+      #    sed -i '' 's|pub const RS_PUB_KEY: &str = "";|pub const RS_PUB_KEY: &str = "<SUA_CHAVE_PUBLICA>";|g' libs/hbb_common/src/config.rs
 
-          echo "=== DEPOIS ==="
-          grep -nE "APP_NAME|RENDEZVOUS_SERVER|API_SERVER|RS_PUB_KEY" libs/hbb_common/src/config.rs || true
+      #    echo "=== DEPOIS ==="
+      #    grep -nE "APP_NAME|RENDEZVOUS_SERVER|API_SERVER|RS_PUB_KEY" libs/hbb_common/src/config.rs || true
 
       - name: Install Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
