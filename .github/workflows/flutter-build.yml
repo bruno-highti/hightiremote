@@ -237,15 +237,15 @@ jobs:
           grep -nE "APP_NAME|API_SERVER" libs/hbb_common/src/config.rs || true
           grep -nE "Program Files|DisplayName|APP_NAME" src/platform/windows.rs || true
 
-          sed -i 's/"RustDesk".to_owned()/"HIGH TI Remote".to_owned()/g' libs/hbb_common/src/config.rs
-          sed -i 's/pub const APP_NAME: &str = "RustDesk";/pub const APP_NAME: &str = "HIGH TI Remote";/g' libs/hbb_common/src/config.rs
-          sed -i 's/APP_NAME: &str = "RustDesk"/APP_NAME: &str = "HIGH TI Remote"/g' libs/hbb_common/src/config.rs
-          sed -i 's/pub static ref APP_NAME.*=.*"RustDesk"/pub static ref APP_NAME: String = "HIGH TI Remote"/g' libs/hbb_common/src/config.rs
+          sed -i 's/"RustDesk".to_owned()/"HIGH-TI-Remote".to_owned()/g' libs/hbb_common/src/config.rs
+          sed -i 's/pub const APP_NAME: &str = "RustDesk";/pub const APP_NAME: &str = "HIGH-TI-Remote";/g' libs/hbb_common/src/config.rs
+          sed -i 's/APP_NAME: &str = "RustDesk"/APP_NAME: &str = "HIGH-TI-Remote"/g' libs/hbb_common/src/config.rs
+          sed -i 's/pub static ref APP_NAME.*=.*"RustDesk"/pub static ref APP_NAME: String = "HIGH-TI-Remote"/g' libs/hbb_common/src/config.rs
 
           sed -i 's|pub const API_SERVER: &str = "";|pub const API_SERVER: &str = "https://api.highti.com.br";|g' libs/hbb_common/src/config.rs
 
-          sed -i 's/\\\\RustDesk/\\\\HIGH TI Remote/g' src/platform/windows.rs || true
-          sed -i 's/"RustDesk"/"HIGH TI Remote"/g' src/platform/windows.rs || true
+          sed -i 's/\\\\RustDesk/\\\\HIGH-TI-Remote/g' src/platform/windows.rs || true
+          sed -i 's/"RustDesk"/"HIGH-TI-Remote"/g' src/platform/windows.rs || true
 
           echo "=== DEPOIS ==="
           grep -nE "APP_NAME|API_SERVER" libs/hbb_common/src/config.rs || true
@@ -592,19 +592,18 @@ jobs:
         run: python res/job.py sign_files "./res/msi/CustomActions/$env:MSI_PLATFORM/Release" .dll
 
       - name: Build msi
-        # Both packages must embed the same signed DLL. Rebuilding the project reference would replace it.
-        # Builds the MSI for the matrix arch. res/msi (WiX v4 + native CustomActions) carries
-        # both x64 and ARM64 platform configs; WcaUtil/DUtil ship arm64 libs. msbuild platform
-        # is x64 / ARM64; the produced Package.msi is globbed since its bin/<platform>/ dir varies.
-        #if: env.UPLOAD_ARTIFACT == 'true'
         run: |
           pushd ./res/msi
-          python preprocess.py --arp -d ../../rustdesk
-          (Get-Content ./Package/Includes.wxi) `
-            -replace 'Product = "RustDesk"', 'Product = "HIGH TI Remote"' `
-            -replace 'RegKeyRoot = "\.rustdesk"', 'RegKeyRoot = "Software\\HIGH TI Remote"' |
-            Set-Content ./Package/Includes.wxi
-          Get-Content ./Package/Includes.wxi
+          python preprocess.py --arp -d ../../rustdesk --app-name HIGHTIRemote
+          Get-ChildItem ./Package -Include *.wxi,*.wxs -Recurse | ForEach-Object {
+            (Get-Content $_.FullName) `
+              -replace 'Product = "RustDesk"', 'Product = "HIGH TI Remote"' `
+              -replace 'RegKeyRoot = "\.rustdesk"', 'RegKeyRoot = "Software\\HIGH TI Remote"' `
+              -replace 'Name="RustDesk"', 'Name="HIGH TI Remote"' `
+              -replace 'DisplayName="RustDesk"', 'DisplayName="HIGH TI Remote"' |
+              Set-Content $_.FullName
+          }
+          Select-String -Path ./Package/*.wxi,./Package/*.wxs -Pattern "RustDesk" | Select-Object -First 20
           msbuild Package/Package.wixproj -p:BuildProjectReferences=false -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM /p:TargetVersion=Windows10
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
