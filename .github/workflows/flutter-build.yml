@@ -582,6 +582,7 @@ jobs:
           pushd ./res/msi
           if (Test-Path ../../rustdesk/rustdesk.exe) {
             Copy-Item -Force ../../rustdesk/rustdesk.exe ../../rustdesk/HIGHTIRemote.exe
+            Copy-Item -Force ../../rustdesk/rustdesk.exe "../../rustdesk/HIGH TI Remote.exe"
           }
           python preprocess.py --arp -d ../../rustdesk
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
