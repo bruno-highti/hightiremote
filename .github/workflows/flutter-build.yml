@@ -230,6 +230,13 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
+      - name: Patch APP_NAME in config.rs (Windows)
+        shell: bash
+        run: |
+          sed -i 's/"RustDesk".to_owned()/"HIGH TI Remote".to_owned()/g' libs/hbb_common/src/config.rs
+          sed -i 's/pub const APP_NAME: &str = "RustDesk";/pub const APP_NAME: &str = "HIGH TI Remote";/g' libs/hbb_common/src/config.rs
+          grep -n "APP_NAME" libs/hbb_common/src/config.rs || true
+
       - name: Restore bridge files
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -578,14 +585,17 @@ jobs:
           }
           python preprocess.py --arp -d ../../rustdesk
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-ChildItem ./Package -Include *.wxi,*.wxs -Recurse | ForEach-Object {
+          Get-ChildItem ./Package -Include *.wxi,*.wxs,*.wxl -Recurse | ForEach-Object {
             (Get-Content $_.FullName) `
-              -replace 'Product = "RustDesk"', 'Product = "HIGH TI Remote"' `
-              -replace 'RegKeyRoot = "\.rustdesk"', 'RegKeyRoot = "Software\\HIGH TI Remote"' `
-              -replace 'Name="RustDesk"', 'Name="HIGH TI Remote"' `
-              -replace 'DisplayName="RustDesk"', 'DisplayName="HIGH TI Remote"' |
+              -replace 'Product\s*=\s*"RustDesk"', 'Product="HIGH TI Remote"' `
+              -replace 'AppName\s*=\s*"RustDesk"', 'AppName="HIGH TI Remote"' `
+              -replace 'Name\s*=\s*"RustDesk"', 'Name="HIGH TI Remote"' `
+              -replace 'DisplayName\s*=\s*"RustDesk"', 'DisplayName="HIGH TI Remote"' `
+              -replace 'RegKeyRoot\s*=\s*"\.rustdesk"', 'RegKeyRoot="Software\\HIGH TI Remote"' |
               Set-Content $_.FullName
           }
+          Write-Host "=== Includes.wxi apos patch ==="
+          Get-Content ./Package/Includes.wxi
           msbuild Package/Package.wixproj -p:BuildProjectReferences=false -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM /p:TargetVersion=Windows10
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
